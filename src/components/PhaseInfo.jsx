@@ -81,21 +81,56 @@ const styles = {
     fontSize: '1.25rem',
     color: '#888888',
   },
+  skipBtn: (disabled) => ({
+    marginTop: '12px',
+    background: disabled ? '#1f1f1f' : '#27272a',
+    border: `1px solid ${disabled ? '#2a2a2a' : '#3f3f46'}`,
+    color: disabled ? '#6b7280' : '#ffffff',
+    padding: '8px 20px',
+    borderRadius: '10px',
+    fontSize: '1rem',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    fontWeight: 'bold',
+  }),
 };
 
-export default function PhaseInfo({ status }) {
+export default function PhaseInfo({ status, onSkipPhase }) {
   const { remainingSec, signalPhase } = useCountdown(status);
+  const [loading, setLoading] = React.useState(false);
+
   const currentLabel = PHASE_LABEL[status?.currentPhase] ?? status?.currentPhase ?? '–';
   const nextLabel = PHASE_LABEL[status?.nextPhase] ?? status?.nextPhase ?? '–';
 
   const currentLightStates = buildLightStates(status?.currentPhase, signalPhase);
   const nextLightStates = buildNextLightStates(status?.nextPhase);
 
+  const isTransitioning = signalPhase === 'yellow' || signalPhase === 'allred';
+  const isDisabled = isTransitioning || loading;
+
+  async function handleSkip() {
+    if (isDisabled || !onSkipPhase) return;
+    setLoading(true);
+    try {
+      await onSkipPhase();
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div style={styles.wrapper}>
       {/* Current Phase */}
       <div style={styles.currentCard(signalPhase)}>
-        <div style={styles.label}>เฟสปัจจุบัน — ไฟเขียว</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={styles.label}>เฟสปัจจุบัน — ไฟเขียว</div>
+          <button
+            style={styles.skipBtn(isDisabled)}
+            onClick={handleSkip}
+            disabled={isDisabled}
+          >
+            {loading ? 'กำลังข้ามเฟส...' : 'ข้ามเฟส (Skip)'}
+          </button>
+        </div>
         <h1 style={styles.phaseText}>{currentLabel}</h1>
         <div style={{ marginTop: '4px' }}>
           <span style={styles.countdown(signalPhase)}>{remainingSec}</span>
