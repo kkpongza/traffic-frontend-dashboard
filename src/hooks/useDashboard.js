@@ -55,5 +55,20 @@ export function useDashboard(isAuthenticated) {
     };
   }, [isAuthenticated]);
 
-  return { status, connectionState };
+  async function skipPhase() {
+    try {
+      const res = await fetch(`${API_URL}/dashboard/skip-phase`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) return false;
+      const { data } = await res.json();
+      if (data) setStatus(data);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { status, connectionState, skipPhase };
 }

@@ -119,7 +119,7 @@ function PhaseTabs({ currentPhase, laneTotals }) {
 }
 
 export default function DashboardPage({ onLogout }) {
-  const { status, connectionState } = useDashboard(true);
+  const { status, connectionState, skipPhase } = useDashboard(true);
   const { cameraData } = useCamera(true);
 
   const laneTotals = status?.lastDecision?.meta?.laneTotals;
@@ -147,7 +147,7 @@ export default function DashboardPage({ onLogout }) {
           <PhaseTabs currentPhase={status?.currentPhase} laneTotals={laneTotals} />
         </div>
         {status ? (
-          <PhaseInfo status={status} />
+          <PhaseInfo status={status} onSkipPhase={skipPhase} />
         ) : (
           <div style={{ color: '#444444', fontSize: '1.25rem' }}>กำลังโหลดข้อมูล...</div>
         )}
